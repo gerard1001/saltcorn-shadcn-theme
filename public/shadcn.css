@@ -26,7 +26,7 @@ body {
   --bs-warning-rgb: 247, 176, 54;
 }
 ::selection {
-  background: rgba(var(--sc-primary-rgb), 0.18);
+  background: var(--sc-selection, rgba(var(--sc-primary-rgb), 0.18));
 }
 h1,
 h2,
@@ -761,6 +761,33 @@ html.sc-topbar-transparent.sc-has-hero.sc-scrolled:not(.sc-topbar-static) :is(.s
 }
 html.sc-topbar-transparent.sc-scrolled:not(.sc-topbar-static) :is(.sc-topbar, .sc-header) {
   box-shadow: var(--sc-shadow-xs);
+}
+
+/* floating sidebar: the header floats beside it the same way (gap, border,
+   corners, shadow), its top in line with the sidebar's. When fixed, it sticks
+   0.5rem from the top; the first shadow, in the page colour, fills the gap
+   above it so content scrolling up doesn't show through there */
+@media (min-width: 992px) {
+  .sc-sidebar-floating .sc-header {
+    top: 0.5rem;
+    margin: 0.5rem 0.5rem 0;
+    border: 1px solid var(--sc-border);
+    border-radius: var(--bs-border-radius-lg);
+    box-shadow:
+      0 -0.5rem 0 0.5rem var(--sc-background),
+      var(--bs-box-shadow-sm);
+  }
+  html.sc-topbar-transparent.sc-scrolled:not(.sc-topbar-static) .sc-sidebar-floating .sc-header {
+    box-shadow:
+      0 -0.5rem 0 0.5rem var(--sc-background),
+      var(--sc-shadow-xs);
+  }
+  /* transparent, at the top of the page: no frame until it frosts */
+  html.sc-topbar-transparent:not(.sc-scrolled) .sc-sidebar-floating .sc-header,
+  html.sc-topbar-transparent.sc-topbar-static .sc-sidebar-floating .sc-header {
+    border-color: transparent;
+    box-shadow: none;
+  }
 }
 
 /* container background images: core renders an absolute <img> but leaves the
@@ -1762,6 +1789,393 @@ caption {
   box-shadow: inset 0 1px color-mix(in srgb, var(--sc-foreground) 16%, transparent);
 }
 
+/* Tabulator: core's data editor (/list/<table>) and the Tabulator plugin's
+   views load Tabulator's Bootstrap 4/5 stylesheets, whose fixed whites and
+   greys ignore dark mode (core only adds "table-dark" when the server thinks
+   the page is dark, which the header toggle changes in the browser). Restyle
+   them from the theme's tokens so they follow the mode and match the other
+   tables. The plugin's own full themes (Midnight, Modern, Simple, Site) are
+   a deliberate choice and are left alone. Popups (menus, edit lists,
+   tooltips) are appended to <body>, outside .tabulator.
+   The :not(#sc-tabulator-own-theme) in every selector is always true; it only
+   lifts these rules to ID specificity, so they win over the Bootstrap 5
+   stylesheet's own dark rules (html[data-bs-theme=dark] / .table-dark …)
+   without !important. Its few !important rules are matched below, and the
+   Tabulator plugin's injected "#424242 !important" dark style is switched off
+   by shadcn.js. */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator {
+  --sc-tab-bg: var(--bs-body-bg);
+  --sc-tab-hover: color-mix(in srgb, var(--sc-muted) 60%, var(--sc-tab-bg));
+  --sc-tab-selected: color-mix(in srgb, var(--sc-primary) 14%, var(--sc-tab-bg));
+  background-color: var(--sc-tab-bg);
+  color: var(--sc-foreground);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--bs-border-radius-lg);
+  font-size: inherit;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .card .tabulator {
+  --sc-tab-bg: var(--sc-card);
+}
+/* header */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col {
+  background-color: var(--sc-tab-bg);
+  color: var(--sc-muted-foreground);
+  border-color: var(--sc-border);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header {
+  border-bottom: 1px solid var(--sc-border);
+  font-weight: 500;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-left,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-right {
+  border-color: var(--sc-border);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col:is([aria-sort="ascending"], [aria-sort="descending"]) {
+  color: var(--sc-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col.tabulator-moving {
+  background: var(--sc-accent);
+  border-color: var(--sc-border);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-sorter {
+  color: var(--sc-muted-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort="none"] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: color-mix(in srgb, var(--sc-muted-foreground) 45%, transparent);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort="ascending"] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-bottom-color: var(--sc-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort="descending"] .tabulator-col-content .tabulator-col-sorter .tabulator-arrow {
+  border-top-color: var(--sc-foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover {
+    background-color: var(--sc-tab-hover);
+    color: var(--sc-foreground);
+  }
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col.tabulator-sortable[aria-sort="none"] .tabulator-col-content .tabulator-col-sorter.tabulator-col-sorter-element .tabulator-arrow:hover {
+    border-bottom-color: var(--sc-foreground);
+  }
+}
+/* header filters and the column title editor: the input look */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-header-filter :is(input, select, textarea),
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-title .tabulator-title-editor {
+  background-color: var(--st-input-bg) !important;
+  border: 1px solid var(--st-input-border, var(--sc-input));
+  border-radius: var(--st-control-radius, var(--bs-border-radius));
+  color: var(--sc-foreground) !important;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.25rem;
+}
+html[data-bs-theme="dark"]:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-header-filter :is(input, select, textarea),
+html[data-bs-theme="dark"]:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-col-content .tabulator-col-title .tabulator-title-editor {
+  background-color: var(--st-input-bg-dark, var(--st-input-bg)) !important;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-header-filter :is(input, select, textarea):focus {
+  background-color: var(--st-input-bg) !important;
+  border-color: var(--sc-ring);
+  color: var(--sc-foreground);
+  box-shadow: 0 0 0 3px rgba(var(--sc-ring-rgb), 0.25);
+  outline: 0;
+}
+html[data-bs-theme="dark"]:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-header-filter :is(input, select, textarea):focus {
+  background-color: var(--st-input-bg-dark, var(--st-input-bg)) !important;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-col .tabulator-header-filter :is(input, textarea)::placeholder {
+  color: var(--sc-muted-foreground);
+}
+/* body */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-table {
+  background-color: var(--sc-tab-bg);
+  color: var(--sc-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder {
+  color: var(--sc-foreground);
+}
+/* Bootstrap 5's dark rules paint every cell #212529 (#323539 on hover);
+   cells take their row's colour instead */
+html[data-bs-theme="dark"]:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-row .tabulator-cell,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator.table-dark .tabulator-row .tabulator-cell {
+  background-color: inherit;
+  color: inherit;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator.table-dark .tabulator-row {
+  color: var(--sc-foreground);
+}
+/* other inputs in cells, and checkboxes: Bootstrap 5's dark rules give every
+   input a grey #6c757d !important fill (:where keeps this below the filter
+   and editor inputs' rules) */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])) {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator input:is([type="checkbox"], [type="radio"]):not(:checked):not(:indeterminate) {
+  background-color: transparent !important;
+}
+html[data-bs-theme="dark"]:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator input:is([type="checkbox"], [type="radio"]):not(:checked):not(:indeterminate) {
+  background-color: rgba(var(--sc-input-rgb), 0.3) !important;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator input:is([type="checkbox"], [type="radio"]):is(:checked, :indeterminate) {
+  background-color: var(--sc-primary) !important;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-placeholder .tabulator-placeholder-contents {
+  color: var(--sc-muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-row-even {
+  background-color: var(--sc-tab-bg);
+  border-bottom: 1px solid var(--sc-border);
+}
+/* "Table style: Striped" also stripes Tabulator */
+html.sc-tables-striped:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-row-even {
+  background-color: color-mix(in srgb, var(--sc-muted) 60%, var(--sc-tab-bg));
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-row.tabulator-selected,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-range-selected:not(.tabulator-range-only-cell-selected):not(.tabulator-range-row-header) {
+  background-color: var(--sc-tab-selected);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-row:not(.tabulator-group):not(.tabulator-calcs):hover,
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-selectable:hover {
+    background-color: var(--sc-tab-hover);
+  }
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-row.tabulator-selected:not(.tabulator-group):not(.tabulator-calcs):hover {
+    background-color: color-mix(in srgb, var(--sc-primary) 20%, var(--sc-tab-bg));
+  }
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-row-header,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-responsive-collapse {
+  border-color: var(--sc-border);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-editing {
+  border: 1px solid var(--sc-ring);
+  box-shadow: inset 0 0 0 1px var(--sc-ring);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-editing :is(input, select, textarea) {
+  background: transparent !important;
+  color: var(--sc-foreground) !important;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-validation-fail {
+  border-color: var(--sc-destructive);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-validation-fail :is(input, select) {
+  color: var(--sc-destructive);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range-cell-active {
+  border-color: var(--sc-ring);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-range-overlay .tabulator-range.tabulator-range-active::after {
+  background-color: var(--sc-ring);
+}
+/* tree data, responsive collapse, row handles */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell .tabulator-data-tree-branch {
+  border-color: var(--sc-border);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell .tabulator-data-tree-control {
+  background: transparent;
+  border-color: var(--sc-muted-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-collapse::after,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell .tabulator-data-tree-control .tabulator-data-tree-control-expand::after,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell.tabulator-row-handle .tabulator-row-handle-box .tabulator-row-handle-bar {
+  background: var(--sc-muted-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row .tabulator-cell .tabulator-responsive-collapse-toggle {
+  background: var(--sc-muted-foreground);
+  color: var(--sc-background);
+}
+/* group rows and calculation rows */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-group {
+  background: var(--sc-muted);
+  border-color: var(--sc-border);
+  color: var(--sc-foreground);
+  font-weight: 500;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-group span {
+  color: var(--sc-muted-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-group .tabulator-arrow {
+  border-left-color: var(--sc-muted-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-group.tabulator-group-visible .tabulator-arrow {
+  border-left-color: transparent;
+  border-top-color: var(--sc-muted-foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-row.tabulator-group:hover {
+    background-color: var(--sc-accent);
+  }
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-tableholder .tabulator-table .tabulator-row.tabulator-calcs,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-calcs-holder,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-header .tabulator-calcs-holder .tabulator-row,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-calcs-holder,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-calcs-holder .tabulator-row {
+  background: var(--sc-muted) !important;
+  border-color: var(--sc-border) !important;
+  color: var(--sc-foreground) !important;
+  font-weight: 500;
+}
+/* footer and pagination, like the theme's .pagination */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer {
+  background-color: var(--sc-tab-bg);
+  border-top: 1px solid var(--sc-border);
+  border-color: var(--sc-border) !important;
+  color: var(--sc-muted-foreground) !important;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-paginator {
+  color: var(--sc-muted-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page-size {
+  background-color: var(--sc-tab-bg);
+  border: 1px solid var(--sc-input);
+  border-radius: var(--bs-border-radius);
+  color: var(--sc-foreground);
+  padding: 0.25rem 0.5rem;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-pages {
+  margin: 0 0.25rem;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page:is([data-page="first"], [data-page="last"]) {
+  min-width: 2.25rem;
+  margin: 0 0.125rem;
+  padding: 0.375rem 0.625rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--bs-border-radius);
+  color: var(--sc-foreground);
+  font-weight: 500;
+  text-align: center;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page.active {
+  background: var(--sc-background);
+  border-color: var(--sc-input);
+  color: var(--sc-foreground);
+  box-shadow: var(--sc-shadow-xs);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page:disabled {
+  background: transparent;
+  border-color: transparent;
+  color: var(--sc-muted-foreground);
+  opacity: 0.5;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page:not(:disabled):hover {
+    background: var(--sc-accent);
+    border-color: transparent;
+    color: var(--sc-accent-foreground);
+  }
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page.active:not(:disabled):hover {
+    border-color: var(--sc-input);
+  }
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-page:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(var(--sc-ring-rgb), 0.25);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-spreadsheet-tabs .tabulator-spreadsheet-tab {
+  border-color: var(--sc-border);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-footer .tabulator-spreadsheet-tabs .tabulator-spreadsheet-tab.tabulator-spreadsheet-tab-active {
+  background: var(--sc-background);
+}
+/* loading / error message over the table */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-alert .tabulator-alert-msg {
+  background: var(--sc-popover);
+  color: var(--sc-foreground);
+  border-radius: var(--bs-border-radius-lg);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-msg {
+  border: 1px solid var(--sc-border);
+  color: var(--sc-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator .tabulator-alert .tabulator-alert-msg.tabulator-alert-state-error {
+  border: 1px solid var(--sc-destructive);
+  color: var(--sc-destructive);
+}
+/* tick editor */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-toggle {
+  background: var(--sc-input);
+  border-color: var(--sc-input);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-toggle.tabulator-toggle-on {
+  background: var(--sc-primary);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-toggle .tabulator-toggle-switch {
+  background: var(--sc-background);
+  border-color: var(--sc-input);
+}
+/* popups: column/row menus, list editors, tooltips */
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-popup-container {
+  background: var(--sc-popover);
+  color: var(--sc-foreground);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--st-menu-radius, var(--bs-border-radius));
+  box-shadow: var(--sc-shadow-md);
+  font-size: 0.875rem;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-menu {
+  padding: 0.25rem;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-menu .tabulator-menu-item {
+  border-radius: var(--st-item-radius, var(--bs-border-radius-sm));
+  padding: var(--st-item-py, 0.375rem) var(--st-item-px, 0.5rem);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-menu .tabulator-menu-separator {
+  border-top-color: var(--sc-border);
+  margin: 0.25rem -0.25rem;
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-menu .tabulator-menu-item.tabulator-menu-item-submenu::after {
+  border-color: var(--sc-muted-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-edit-list .tabulator-edit-list-item,
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-edit-list .tabulator-edit-list-placeholder {
+  color: var(--sc-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-edit-list .tabulator-edit-list-group {
+  color: var(--sc-muted-foreground);
+  border-bottom-color: var(--sc-border);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-edit-list .tabulator-edit-list-item.active {
+  background: var(--sc-accent);
+  color: var(--sc-accent-foreground);
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-edit-list .tabulator-edit-list-item.active.focused {
+  outline: 1px solid var(--sc-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-menu .tabulator-menu-item:not(.tabulator-menu-item-disabled):hover,
+  html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-edit-list .tabulator-edit-list-item:hover {
+    background: var(--sc-accent);
+    color: var(--sc-accent-foreground);
+  }
+}
+html:not(#sc-tabulator-own-theme):not(:has(link[href*="tabulator_midnight"], link[href*="tabulator_modern"], link[href*="tabulator_simple"], link[href*="tabulator_site"])) .tabulator-popup-container.tabulator-tooltip {
+  background: var(--sc-foreground);
+  color: var(--sc-background);
+  border: 0;
+  border-radius: var(--bs-border-radius-sm);
+  box-shadow: none;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
 /* list view "card rows" option (sbadmin2/tabler support it too) */
 #page-inner-content .table.table-card-rows {
   border-spacing: 0 8px;
@@ -2388,16 +2802,31 @@ html[class*="sc-toast-"] #toasts-area {
   --bs-alert-border-color: var(--sc-border);
   --bs-alert-link-color: var(--sc-foreground);
 }
+/* semantic alerts keep their tint (field explainers are .alert-info);
+ * the subtle tokens come from palettes.js, per mode */
 .alert-danger {
-  --bs-alert-bg: var(--sc-card);
-  --bs-alert-color: var(--sc-destructive);
-  --bs-alert-border-color: rgba(var(--sc-destructive-rgb), 0.35);
-  --bs-alert-link-color: var(--sc-destructive);
+  --bs-alert-bg: var(--bs-danger-bg-subtle);
+  --bs-alert-color: var(--bs-danger-text-emphasis);
+  --bs-alert-border-color: var(--bs-danger-border-subtle);
+  --bs-alert-link-color: var(--bs-danger-text-emphasis);
 }
-.alert-success,
-.alert-info,
+.alert-info {
+  --bs-alert-bg: var(--bs-info-bg-subtle);
+  --bs-alert-color: var(--bs-info-text-emphasis);
+  --bs-alert-border-color: var(--bs-info-border-subtle);
+  --bs-alert-link-color: var(--bs-info-text-emphasis);
+}
+.alert-success {
+  --bs-alert-bg: var(--bs-success-bg-subtle);
+  --bs-alert-color: var(--bs-success-text-emphasis);
+  --bs-alert-border-color: var(--bs-success-border-subtle);
+  --bs-alert-link-color: var(--bs-success-text-emphasis);
+}
 .alert-warning {
-  --bs-alert-border-color: var(--bs-border-color);
+  --bs-alert-bg: var(--bs-warning-bg-subtle);
+  --bs-alert-color: var(--bs-warning-text-emphasis);
+  --bs-alert-border-color: var(--bs-warning-border-subtle);
+  --bs-alert-link-color: var(--bs-warning-text-emphasis);
 }
 .alert .alert-link {
   font-weight: 500;

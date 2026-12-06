@@ -38,6 +38,32 @@
   // the server only knows the configured mode ("auto" or the pre-toggle one)
   window._sc_lightmode = currentMode();
 
+  // Tabulator plugin, server-side dark mode: it appends a <style> to <head>
+  // painting everything in a grid "#424242 !important", which would cover
+  // the theme's Tabulator styling (shadcn.css). Switch that style off while
+  // the theme styles Tabulator, i.e. unless one of Tabulator's own themes
+  // (Midnight, Modern, Simple, Site) is in use. Started right away: the
+  // plugin adds its style when the DOM is ready, after this script runs.
+  (function tabulatorDarkStyle() {
+    var ownTheme =
+      'link[href*="tabulator_midnight"], link[href*="tabulator_modern"], ' +
+      'link[href*="tabulator_simple"], link[href*="tabulator_site"]';
+    var pattern = /\.tabulator \*\s*\{\s*background-color:[^}]*!important/;
+    var check = function (el) {
+      if (el.nodeType !== 1 || el.tagName !== "STYLE") return;
+      if (!pattern.test(el.textContent || "") || document.querySelector(ownTheme)) return;
+      el.media = "not all";
+      el.setAttribute("data-sc-off", "the theme styles Tabulator");
+    };
+    Array.prototype.forEach.call(document.querySelectorAll("style"), check);
+    if (window.MutationObserver)
+      new MutationObserver(function (records) {
+        records.forEach(function (r) {
+          Array.prototype.forEach.call(r.addedNodes, check);
+        });
+      }).observe(document.head, { childList: true });
+  })();
+
   // "Searchable selects" setting: a select with many options opens a list
   // with a search box instead of the native picker. The <select> itself is
   // untouched (no wrapper, no hidden copy): only its picker is replaced, and a
@@ -56,8 +82,8 @@
       return (
         s && s.tagName === "SELECT" && !s.multiple && !(s.size > 1) &&
         !s.matches(":disabled") && s.options.length >= MIN_OPTIONS &&
-        // React-controlled (page builder), other select widgets, opt-out
-        !s.closest("#saltcorn-builder, .monaco-editor, [data-native-select]") &&
+        // React-controlled (page builder), date pickers, other select widgets, opt-out
+        !s.closest("#saltcorn-builder, .monaco-editor, .flatpickr-calendar, [data-native-select]") &&
         !/\b(select2-hidden-accessible|tomselected|selectized|choices__input)\b/.test(s.className)
       );
     };

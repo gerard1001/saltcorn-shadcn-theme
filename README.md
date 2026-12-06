@@ -10,7 +10,8 @@ without changes to Saltcorn core.
 
 ## Features
 
-- **Layouts:** Sidebar (with *Sidebar*, *Floating* and *Inset* variants), Topbar (menu
+- **Layouts:** Sidebar (with *Sidebar*, *Floating* and *Inset* variants; with *Floating*, the
+  desktop header floats beside the sidebar to match), Topbar (menu
   items that don't fit move into a "More" dropdown; nested menus open as flyout sub-menus
   beside their parent, flipping sides when there's no room), or "No menu" (navigation hidden for
   non-admins).
@@ -103,6 +104,10 @@ without changes to Saltcorn core.
   Alt+↓ (and ↓/↑ on a Mac) open it; letters and arrows elsewhere keep changing the value in
   place. Touch screens, multi-selects, the page builder, other select widgets and selects
   marked `data-native-select` keep the native picker.
+- **Tabulator grids** (core's table data editor at `/list/<table>` and the Tabulator plugin's
+  views) use the theme's colours in light and dark mode, including dark mode switched in the
+  browser, with matching header, filters, rows, pagination and popups; *Striped* tables stripe
+  them too. The plugin's own Midnight, Modern, Simple and Site stylesheets are left as they are.
 - **Toasts:** position (top/bottom × left/center/right) and style (Classic, Sonner, Rich colors,
   Accent) settings, picked from live previews; every style keeps the success/info/warning/error colours.
 - **Workflow runs:** step traces shown as a shadcn Trace (status icon, step name, duration; click a

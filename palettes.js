@@ -286,6 +286,23 @@ const readableOn = (c, bg, fg, min = 4.5) => {
   return fg;
 };
 
+// text selection colour: the (readable) link colour blended into the page.
+// Light mode: a fixed 20% tint. Dark mode: strengthened until it stands out
+// from the page (contrast 2.2, about the system highlight's), stopping
+// before the text on it would drop below 4.5:1; shadcn's dark accents are
+// deep, so a fixed tint of them was nearly invisible
+const selectionOn = (link, bg, fg, mode) => {
+  if (mode !== "dark") return mix(link, bg, 0.2);
+  let best = mix(link, bg, 0.3);
+  for (let w = 0.3; w <= 0.8; w += 0.02) {
+    const s = mix(link, bg, w);
+    if (contrast(fg, s) < 4.5) break;
+    best = s;
+    if (contrast(s, bg) >= 2.2) break;
+  }
+  return best;
+};
+
 const contrastFg = (rgb) =>
   luminance(rgb) > 0.4 ? [10, 10, 10] : [250, 250, 250];
 
@@ -506,6 +523,10 @@ const modeVars = (config, mode) => {
     "--sc-sidebar": rgb(t.sidebar),
     "--sc-sidebar-rgb": trip(t.sidebar),
     "--sc-link": rgb(link),
+    // text selection: the link colour (kept readable on the page) blended
+    // into the page, stronger in dark mode, where a faint tint of a dark or
+    // muted primary was barely visible
+    "--sc-selection": rgb(selectionOn(link, bg, fg, mode)),
 
     "--bs-body-bg": rgb(bg),
     "--bs-body-bg-rgb": trip(bg),
@@ -900,6 +921,7 @@ const surfaceVars = (bg, fg, isPrimary) => {
     "--sc-ring": rgb(mix(fg, bg, 0.55)),
     "--sc-ring-rgb": trip(mix(fg, bg, 0.55)),
     "--sc-link": rgb(fg),
+    "--sc-selection": rgb(selectionOn(fg, bg, fg, luminance(bg) < 0.3 ? "dark" : "light")),
     "color-scheme": luminance(bg) < 0.3 ? "dark" : "light",
   };
   // the brand mark and primary buttons would vanish on a primary bar
@@ -932,6 +954,7 @@ const pageVarNames = [
   "--sc-ring",
   "--sc-ring-rgb",
   "--sc-link",
+  "--sc-selection",
   "--sc-primary",
   "--sc-primary-rgb",
   "--sc-primary-foreground",
