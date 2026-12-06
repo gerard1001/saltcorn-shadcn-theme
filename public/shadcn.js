@@ -827,7 +827,8 @@
    * Monaco themes are global, and every editor created without a theme (e.g.
    * the builder's formula inputs) resets it to the light "vs". Keep a theme
    * that matches the page: the editor background is the page's, or muted
-   * when the page is as white as the card it sits on (it has no border).
+   * when the page is as white as the card it sits on. Editors are told apart
+   * from their surface by the border shadcn.css gives them.
    */
   function cssColor(v) {
     var probe = document.createElement("span");
@@ -896,7 +897,138 @@
   // follow the light/dark toggle
   new MutationObserver(function () {
     if (monacoHooked) applyMonacoTheme();
+    if (themedCy) themeCy(themedCy);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-bs-theme"] });
+
+  /* ------------------------------------------------------------ cytoscape
+   * Core's application diagram (/diagram, div#cy) ships a fixed stylesheet:
+   * black labels, named blue/green/gray/yellow nodes, black arrows, which is
+   * unreadable in dark mode. Every instance core assigns to window.cy gets the
+   * theme's colours on top of core's own rules (edge curves, virtual nodes),
+   * again on a mode switch. Node types keep their hues through the semantic
+   * colours (view info, page success, table muted, trigger warning).
+   * Cytoscape draws on a canvas, so colours are resolved to hex first.
+   */
+  function hexOf(v) {
+    return rgbToHex(cssColor(v));
+  }
+  function mixHex(a, b, w) {
+    var pa = a.match(/\w\w/g), pb = b.match(/\w\w/g);
+    return (
+      "#" +
+      pa
+        .map(function (x, i) {
+          var v = Math.round(parseInt(x, 16) * w + parseInt(pb[i], 16) * (1 - w));
+          return v.toString(16).padStart(2, "0");
+        })
+        .join("")
+    );
+  }
+  // the colour the canvas is drawn on (its card's, usually)
+  function surfaceBehind(el) {
+    for (var e = el; e && e !== document.documentElement; e = e.parentElement) {
+      var c = getComputedStyle(e).backgroundColor;
+      var m = c.match(/[\d.]+/g);
+      if (m && (m.length < 4 || +m[3] > 0.5)) return rgbToHex(c);
+    }
+    return hexOf("var(--sc-background)");
+  }
+  function cyRules(container) {
+    var surface = surfaceBehind(container);
+    var fg = hexOf("var(--sc-foreground)");
+    var mutedFg = hexOf("var(--sc-muted-foreground)");
+    var ring = hexOf("var(--sc-ring)");
+    var line = mixHex(mutedFg, surface, currentMode() === "dark" ? 0.5 : 0.45);
+    var type = function (t, color) {
+      return { selector: "node[type='" + t + "']", style: { "background-color": color } };
+    };
+    return [
+      {
+        selector: "core",
+        style: {
+          "active-bg-color": ring,
+          "active-bg-opacity": 0.15,
+          "selection-box-color": ring,
+          "selection-box-border-color": ring,
+          "selection-box-opacity": 0.12,
+        },
+      },
+      {
+        selector: "edge",
+        style: {
+          width: 1.5,
+          "line-color": line,
+          "target-arrow-color": line,
+          "arrow-scale": 0.9,
+        },
+      },
+      {
+        selector: "node",
+        style: {
+          width: 20,
+          height: 20,
+          // a ring of the surface lifts nodes off the edges crossing them
+          "border-width": 3,
+          "border-color": surface,
+          color: fg,
+          "font-family": getComputedStyle(document.body).fontFamily,
+          "font-size": 12,
+          "font-weight": 500,
+          "text-valign": "top",
+          "text-margin-y": -3,
+          "text-wrap": "wrap",
+          "text-max-width": 120,
+          // labels stay legible where edges run under them
+          "text-background-color": surface,
+          "text-background-opacity": 0.85,
+          "text-background-padding": 2,
+          "text-background-shape": "round-rectangle",
+        },
+      },
+      type("view", hexOf("var(--bs-info)")),
+      type("page", hexOf("var(--bs-success)")),
+      type("table", mutedFg),
+      type("trigger", hexOf("var(--bs-warning)")),
+      { selector: "node:selected", style: { "border-color": ring } },
+      { selector: "edge:selected", style: { "line-color": ring, "target-arrow-color": ring } },
+    ];
+  }
+  var cyBase = new WeakMap();
+  var themedCy = null;
+  function themeCy(inst) {
+    if (!inst || typeof inst.style !== "function" || typeof inst.container !== "function") return;
+    var container = inst.container();
+    if (!container) return;
+    try {
+      if (!cyBase.has(inst)) {
+        cyBase.set(inst, inst.style().json());
+        // the picture button asks for a white background, which loses light
+        // labels in dark mode: export what is on screen
+        var png = inst.png;
+        inst.png = function (opts) {
+          return png.call(inst, Object.assign({}, opts, { bg: surfaceBehind(container) }));
+        };
+      }
+      inst.style().fromJson(cyBase.get(inst).concat(cyRules(container))).update();
+    } catch (e) {}
+  }
+  // core creates a new instance on every reload (filters, refresh), always
+  // through window.cy; until then window.cy keeps naming the div, as before
+  function watchCy() {
+    var div = document.getElementById("cy");
+    if (!div || Object.getOwnPropertyDescriptor(window, "cy")) return;
+    Object.defineProperty(window, "cy", {
+      configurable: true,
+      get: function () {
+        return themedCy || div;
+      },
+      set: function (v) {
+        themedCy = v;
+        themeCy(v);
+      },
+    });
+  }
+  watchCy();
 
   // a container with a background image (or gradient) at the very top of the
   // page sits flush under the top bar; under a transparent bar it moves up

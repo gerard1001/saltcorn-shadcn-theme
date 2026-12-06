@@ -3807,8 +3807,40 @@ html[data-bs-theme="dark"] .wf-drawer {
 
 /* ------------------------------------------------------------ monaco
  * editors themed by shadcn.js (which sets --sc-editor-bg); the builder's
- * formula input box follows suit */
+ * formula input box follows suit.
+ * Monaco paints one global background (the page's), so a code field can't
+ * take the input fill and vanishes on any surface of that colour (e.g. the
+ * workflow step drawer). Every editor therefore keeps a visible input border,
+ * also in styles whose inputs are borderless, and gets the input focus ring.
+ * Core's full-size editors (.sc-monaco-host without .monaco-input) have no
+ * frame of their own. */
 div.monaco-input.form-control { background-color: var(--sc-editor-bg, var(--sc-background)); }
+div.monaco-input.form-control,
+div.sc-monaco-host {
+  border: 1px solid var(--sc-input);
+}
+/* square corners: the full-size editor is a code area, not a control */
+div.sc-monaco-host:not(.monaco-input) {
+  box-shadow: var(--st-control-shadow);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+div.monaco-input.form-control:focus-within,
+div.sc-monaco-host:focus-within {
+  border-color: var(--sc-ring);
+  box-shadow: 0 0 0 3px rgba(var(--sc-ring-rgb), 0.25);
+}
+
+/* ------------------------------------------------------------ application diagram
+ * the canvas is restyled by shadcn.js; the card core pops over a hovered
+ * node (div#<node>_popper on body) floats like a popover, not flat on the
+ * card it covers */
+body:has(#cy) > div[id$="_popper"] > .card {
+  background-color: var(--sc-popover);
+  border-color: var(--sc-border);
+  box-shadow: var(--sc-shadow-md, var(--bs-box-shadow));
+}
 
 /* ------------------------------------------------------------ calendar (flatpickr)
  * shadcn Calendar look for flatpickr (core's scheduler / grid edit, and the
