@@ -763,23 +763,25 @@ html.sc-topbar-transparent.sc-scrolled:not(.sc-topbar-static) :is(.sc-topbar, .s
   box-shadow: var(--sc-shadow-xs);
 }
 
-/* floating sidebar: the header floats beside it the same way (gap, border,
-   corners, shadow), its top in line with the sidebar's. When fixed, it sticks
-   0.5rem from the top; the first shadow, in the page colour, fills the gap
-   above it so content scrolling up doesn't show through there */
+/* floating sidebar: the header floats beside it the same way (border,
+   corners, shadow), its top in line with the sidebar's and its sides in line
+   with the content's cards (the container's gutter, Bootstrap's 1.5rem / 2).
+   When fixed, it sticks 0.5rem from the top; the first shadow, in the page
+   colour, fills the gap above it so content scrolling up doesn't show
+   through there */
 @media (min-width: 992px) {
   .sc-sidebar-floating .sc-header {
     top: 0.5rem;
-    margin: 0.5rem 0.5rem 0;
+    margin: 0.5rem 0.75rem 0;
     border: 1px solid var(--sc-border);
     border-radius: var(--bs-border-radius-lg);
     box-shadow:
-      0 -0.5rem 0 0.5rem var(--sc-background),
+      0 -0.75rem 0 0.75rem var(--sc-background),
       var(--bs-box-shadow-sm);
   }
   html.sc-topbar-transparent.sc-scrolled:not(.sc-topbar-static) .sc-sidebar-floating .sc-header {
     box-shadow:
-      0 -0.5rem 0 0.5rem var(--sc-background),
+      0 -0.75rem 0 0.75rem var(--sc-background),
       var(--sc-shadow-xs);
   }
   /* transparent, at the top of the page: no frame until it frosts */
